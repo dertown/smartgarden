@@ -163,6 +163,12 @@ How to choose:
 | *Wired sensor only:* ADS1115 board and female jumper wires | |
 | *Adafruit pump only:* 1N4007 diode | |
 
+### Printed cases (optional)
+
+The [`hardware`](../hardware/README.md) folder has 3D-printable cases for the Pi 3B+, 4
+and 5, the relay with the pump socket, and the ADS1115 board, with print and assembly
+instructions. They are not waterproof.
+
 ## 3. Connect the pump
 
 > **Water and electricity.** Use only 5 V USB power on this project. Keep the Pi,

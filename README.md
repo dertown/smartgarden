@@ -26,6 +26,11 @@ sudo reboot
 
 Where the guide says `~/smartgarden_pi`, use `~/smartgarden/smartgarden_pi`.
 
+## Printed cases
+
+3D-printable cases for the Pi, relay and sensor board are in
+[`hardware`](hardware/README.md), as STL files and editable OpenSCAD source.
+
 ## Origin
 
 This project started as a fork of
