@@ -28,18 +28,14 @@ Where the guide says `~/smartgarden_pi`, use `~/smartgarden/smartgarden_pi`.
 
 ## Origin
 
-This project is a fork of
+This project started as a fork of
 [SDL_Pi_SmartGarden3](https://github.com/switchdoclabs/SDL_Pi_SmartGarden3) by
-SwitchDoc Labs. The new app is in [`smartgarden_pi`](smartgarden_pi) and doesn't use
-the original code, which is kept in the rest of this repository for reference. This
-project is not affiliated with or supported by SwitchDoc Labs.
+SwitchDoc Labs. It has since been written from scratch and no longer includes their
+code. It is not affiliated with or supported by SwitchDoc Labs.
 
 ## License
 
-- **`smartgarden_pi`**: [Apache License 2.0](smartgarden_pi/LICENSE).
-- **Everything else**: belongs to its original authors and is **not** covered by the
-  Apache license. SwitchDoc Labs has not published a license for its code. The bundled
-  libraries keep their own licenses.
+[Apache License 2.0](LICENSE)
 
 ## Contributing
 

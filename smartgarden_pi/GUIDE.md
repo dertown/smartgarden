@@ -469,8 +469,8 @@ them up.
 
 ## 10. What changed from SmartGarden3
 
-This is a separate, smaller app. The original code is untouched, and the two don't
-share data. I didn't build on the original because:
+This is a separate, smaller app, and the two don't share code or data. The original
+is at [SDL_Pi_SmartGarden3](https://github.com/switchdoclabs/SDL_Pi_SmartGarden3). I didn't build on the original because:
 
 - It **can't control a pump by itself**. It exits unless it finds SwitchDoc Labs'
   wireless extender boards, which read the sensors and switch the valves.
