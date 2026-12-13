@@ -469,7 +469,7 @@ them up.
 
 ## 10. What changed from SmartGarden3
 
-This is a separate, smaller app. The original files are untouched, and the two don't
+This is a separate, smaller app. The original code is untouched, and the two don't
 share data. I didn't build on the original because:
 
 - It **can't control a pump by itself**. It exits unless it finds SwitchDoc Labs'
