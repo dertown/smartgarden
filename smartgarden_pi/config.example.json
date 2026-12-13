@@ -1,0 +1,29 @@
+{
+  "poll_minutes": 15,
+  "database": "garden.db",
+  "web": { "host": "0.0.0.0", "port": 8080, "password": "" },
+  "zones": [
+    {
+      "id": "plant1",
+      "name": "Plant 1 (Bluetooth sensor)",
+      "auto": false,
+      "dry_below": 30,
+      "pump_seconds": 3,
+      "soak_minutes": 60,
+      "max_seconds_per_day": 15,
+      "sensor": { "type": "flowercare", "address": "C4:7C:8D:00:00:00" },
+      "pump": { "type": "usb_relay", "port": "/dev/ttyUSB0", "channel": 1 }
+    },
+    {
+      "id": "plant2",
+      "name": "Plant 2 (wired sensor)",
+      "auto": false,
+      "dry_below": 30,
+      "pump_seconds": 3,
+      "soak_minutes": 60,
+      "max_seconds_per_day": 15,
+      "sensor": { "type": "ads1115", "channel": 0, "i2c_address": "0x48", "dry_volts": null, "wet_volts": null },
+      "pump": { "type": "usb_relay", "port": "/dev/ttyUSB0", "channel": 2 }
+    }
+  ]
+}

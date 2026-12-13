@@ -1,0 +1,5 @@
+flask>=3.0,<4
+waitress>=3.0,<4
+bleak>=1.0,<4
+pyserial>=3.5,<4
+smbus2>=0.4,<1; sys_platform == "linux"
