@@ -175,7 +175,7 @@ function show(card, zone, busy) {
   const water = card.querySelector("[data-a=water]");
   water.textContent = `Water now (${zone.pump_seconds} s)`;
   water.disabled = busy || Boolean(zone.stuck);
-  card.querySelector("[data-d=calibrate]").hidden = zone.sensor_type !== "ads1115";
+  card.querySelector("[data-d=calibrate]").hidden = !["ads1115", "grove_hat"].includes(zone.sensor_type);
   const volts = value => value === null || value === undefined ? "not set" : `${value} V`;
   put("calibration", `Hold the clean, dry sensor in air and set the dry point. Then put it in water up to its line and set the wet point. Dry: ${volts(zone.dry_volts)}. Wet: ${volts(zone.wet_volts)}.`);
 }

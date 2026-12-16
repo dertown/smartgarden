@@ -59,13 +59,15 @@ listing. The app supports:
 | Newer HHCC model (HHCCJCY10) | `flowercare_passive` |
 | Any unencrypted BTHome v2 soil sensor, such as b-parasite | `bthome` |
 | Capacitive probe + ADS1115 | `ads1115` |
+| Grove capacitive probe + Grove Base Hat | `grove_hat` |
 
 Other Bluetooth soil sensors that only work with their own phone app will not work.
 
 **Which to choose:** Bluetooth is easiest, with no wiring and its own battery.
 The wired probes don't need batteries and suit many pots close together, but you must
 connect seven wires and calibrate them. The Pi has no analog input, so they also
-need an **ADS1115** board, which reads up to four probes.
+need an **ADS1115** board or a **Grove Base Hat**. Each reads up to four probes. The
+Grove parts plug together, with no soldering (section 4.3).
 
 ### Bluetooth sensors compared
 
@@ -273,6 +275,18 @@ nearest the microSD card: pin 1 is the inner one, pin 2 the outer one.
   electronics above the line with clear nail varnish or heat-shrink.
 - Keep the cable under about 1 m. For longer distances, use Bluetooth.
 
+### 4.3 Wired, no soldering (Grove Base Hat)
+
+The Seeed Grove Base Hat presses onto the Pi's 40 pins and has plug-in sockets. Switch
+the Pi off, press the HAT on, and plug each Grove capacitive probe into socket **A0**,
+**A2**, **A4** or **A6**. Seal the probe as in section 4.2. The
+[README](../README.md#wired-sensor-with-a-grove-base-hat-no-soldering) has each step.
+
+- Use the HAT for the full-size Pi, not the GrovePi+. That is a different 5 V board.
+- A Zero 2 W needs the version with its pins already fitted.
+- The HAT covers the Pi's processor. Don't fit a tall cooler under it.
+- This was tested with a simulated HAT only, using the commands in Seeed's own driver.
+
 ## 5. Install the app
 
 1. Use [Raspberry Pi Imager](https://www.raspberrypi.com/software/) to write
@@ -339,6 +353,13 @@ in the two voltages when you calibrate:
 
 ```json
 "sensor": { "type": "ads1115", "channel": 0, "i2c_address": "0x48", "dry_volts": null, "wet_volts": null }
+```
+
+For a Grove Base Hat, `channel` is the number printed at the socket: 0, 2, 4 or 6. The
+app finds the HAT's address (0x04 or 0x08) by itself:
+
+```json
+"sensor": { "type": "grove_hat", "channel": 0 }
 ```
 
 | Setting | Meaning |
@@ -466,6 +487,7 @@ See what the app is doing with `journalctl -u smartgarden -f`.
 | `scan` doesn't show the relay | Try another USB port. If `lsusb` shows `1a86:7523` but there is no port, remove a program that takes it over: `sudo apt remove brltty` |
 | "Permission denied" for `/dev/ttyUSB0` or I2C | Restart the Pi once after installing |
 | "ADS1115 not answering" | Run `i2cdetect -y 1`. It should show `48`. If not, check SDA, SCL and power |
+| "Grove Base Hat not answering" | Switch off and press the HAT down again. Run `i2cdetect -a -y 1`. It should show `04` or `08` |
 | "far outside the calibration" | A loose wire, or the wrong channel. Otherwise calibrate again |
 | Wired readings barely change | Some cheap probes have a timer chip that doesn't work at 3.3 V. Try the second probe in the pack |
 | Relay clicks but the pump doesn't run | Check that COM and NO are used. Plug the pump straight into the charger |
@@ -521,3 +543,4 @@ text alerts, and timed watering without a sensor.
 10. [Ordering b-parasite boards, 2026](https://smarthome-aber-sicher.de/en/blog/2026/09/24/b-parasite-bodenfeuchtesensor/) (from search results)
 11. [Tuya Bluetooth integration notes](https://github.com/PlusPlus-ua/ha_tuya_ble)
 12. Govee and FYTA prices: [Brainstamped sensor guide, 2026](https://brainstamped.com/food-growing/guides/best-smart-plant-garden-sensors-soil-moisture-2026/) (from search results)
+13. Grove Base Hat: [Seeed documentation](https://wiki.seeedstudio.com/Grove_Base_Hat_for_Raspberry_Pi/) and [Seeed's driver](https://github.com/Seeed-Studio/grove.py/blob/master/grove/adc.py)

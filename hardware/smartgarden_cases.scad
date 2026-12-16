@@ -5,7 +5,7 @@
 // Every part prints without supports in the position shown.
 
 /* [Part] */
-part = "pi_base"; // [pi_base, pi_lid, relay_base, relay_lid, ads_base, ads_lid]
+part = "pi_base"; // [pi_base, pi_lid, pi_hat_lid, relay_base, relay_lid, ads_base, ads_lid]
 pi = "pi4"; // [pi3, pi4, pi5]
 
 /* [Fit: change these if parts are too tight or too loose] */
@@ -15,6 +15,10 @@ clearance = 0.25;
 m3_pilot = 2.7;
 // Hole that an M2.5 screw cuts its own thread into
 m25_pilot = 2.2;
+
+/* [Tall Pi lid, for a Grove Base Hat] */
+// Extra height for the HAT, its plugs and the bend in the cables
+hat_extra = 18;
 
 /* [Relay box: measure your boards] */
 relay_box_length = 70;
@@ -99,6 +103,33 @@ module lid_in_place(size, list, inner = clearance + 1.4) {
         if (side == "x1") translate([size.x - inner, a, low]) cube([inner + eps, b - a, rim(size) - low + eps]);
         if (side == "y0") translate([a, -eps, low]) cube([b - a, inner, rim(size) - low + eps]);
         if (side == "y1") translate([a, size.y - inner, low]) cube([b - a, inner + eps, rim(size) - low + eps]);
+    }
+}
+
+// A lid with extra room under it, also drawn upside down. The screws go down deep
+// holes, so the same M3 x 10 screws fit.
+module tall_lid(size, list, extra) {
+    inner = clearance + 1.4;
+    top = rim(size) + extra;
+    translate([0, size.y, top + lid_h]) rotate([180, 0, 0]) difference() {
+        union() {
+            lid_in_place(size, list, inner);
+            translate([0, 0, rim(size)]) linear_extrude(extra + lid_h) outline(size);
+        }
+        // the room inside, wider above the lip
+        translate([inner, inner, rim(size) - 3]) cube([size.x - 2 * inner, size.y - 2 * inner, 5 + eps]);
+        hull() {
+            translate([inner, inner, rim(size) + 2]) cube([size.x - 2 * inner, size.y - 2 * inner, eps]);
+            translate([0, 0, rim(size) + 2 + inner]) cube([size.x, size.y, extra - 2 - inner]);
+        }
+        for (e = ears(size)) {
+            translate([e.x, e.y, rim(size) - 1]) cylinder(d = 3.4, h = extra + lid_h + 2);
+            translate([e.x, e.y, rim(size) + 3]) cylinder(d = 6.4, h = extra + lid_h);
+        }
+        // cables out, above the gap in the base
+        on_side("y1", size, b(24), b(38), rim(size) - 3, rim(size) + 6, inner + 1);
+        vents("y1", size, 43, 74, rim(size) + 5, top - 3);
+        vents("y0", size, 12, 74, rim(size) + 5, top - 3);
     }
 }
 
@@ -223,6 +254,7 @@ module ads_base() {
 // ------------------------------------------------------------ choose
 if (part == "pi_base") pi_base();
 if (part == "pi_lid") lid(pi_size, pi_openings);
+if (part == "pi_hat_lid") tall_lid(pi_size, pi_openings, hat_extra);
 if (part == "relay_base") relay_base();
 if (part == "relay_lid") lid(relay_size, relay_openings);
 if (part == "ads_base") ads_base();

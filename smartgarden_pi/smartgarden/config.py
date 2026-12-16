@@ -9,7 +9,8 @@ import threading
 # No single pump run may exceed this, whatever the config or web page asks for.
 HARD_MAX_PUMP_SECONDS = 60
 
-SENSOR_TYPES = ("flowercare", "flowercare_passive", "bthome", "ads1115", "simulated")
+WIRED_SENSOR_TYPES = ("ads1115", "grove_hat")  # these need calibration
+SENSOR_TYPES = ("flowercare", "flowercare_passive", "bthome", *WIRED_SENSOR_TYPES, "simulated")
 PUMP_TYPES = ("usb_relay", "uhubctl", "simulated")
 
 DEFAULTS = {
@@ -84,6 +85,14 @@ def validate_zone(zone):
         address = sensor.setdefault("i2c_address", "0x48")
         if address not in ("0x48", "0x49", "0x4a", "0x4b"):
             raise ConfigError(f"{where}: sensor.i2c_address must be 0x48, 0x49, 0x4a or 0x4b")
+    if sensor["type"] == "grove_hat":
+        channel = sensor.setdefault("channel", 0)
+        if type(channel) is not int or channel not in (0, 2, 4, 6):
+            raise ConfigError(f"{where}: sensor.channel must be 0, 2, 4 or 6, as printed on the HAT's sockets")
+        address = sensor.setdefault("i2c_address", "auto")
+        if address not in ("auto", "0x04", "0x08"):
+            raise ConfigError(f"{where}: sensor.i2c_address must be auto, 0x04 or 0x08")
+    if sensor["type"] in WIRED_SENSOR_TYPES:
         for key in ("dry_volts", "wet_volts"):
             if sensor.setdefault(key, None) is not None:
                 _number(sensor[key], 0, 5, f"{where}: sensor.{key}")

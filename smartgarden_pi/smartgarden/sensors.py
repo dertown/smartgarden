@@ -232,10 +232,11 @@ def scan(seconds=15):
 # ---------------------------------------------------------------- wired
 
 
+_i2c_lock = threading.Lock()  # one wired reading at a time
+
+
 class ADS1115Sensor:
     """A capacitive probe read through an ADS1115 analog-to-digital board."""
-
-    _lock = threading.Lock()
 
     def __init__(self, channel, i2c_address, dry_volts, wet_volts, bus_number=1):
         self.channel = channel
@@ -248,7 +249,7 @@ class ADS1115Sensor:
         try:
             from smbus2 import SMBus
 
-            with self._lock, SMBus(self.bus_number) as bus:
+            with _i2c_lock, SMBus(self.bus_number) as bus:
                 return statistics.median(self._sample(bus) for _ in range(samples))
         except ImportError:
             raise SensorError("smbus2 is not installed")
@@ -265,6 +266,48 @@ class ADS1115Sensor:
                 raw = bytes(bus.read_i2c_block_data(self.address, 0, 2))
                 return int.from_bytes(raw, "big", signed=True) * 4.096 / 32768
         raise SensorError("ADS1115 did not finish a conversion")
+
+    def read(self):
+        return Reading(moisture_from_volts(self.read_volts(), self.dry_volts, self.wet_volts))
+
+
+class GroveHatSensor:
+    """A capacitive probe plugged into a Seeed Grove Base Hat for Raspberry Pi."""
+
+    MILLIVOLTS = 0x20  # register of analog input 0, from Seeed's grove.py
+
+    def __init__(self, channel, i2c_address, dry_volts, wet_volts, bus_number=1):
+        self.channel = channel
+        # Boards with an STM32 chip answer at 0x04 and those with an MM32 at 0x08.
+        self.addresses = (0x04, 0x08) if i2c_address == "auto" else (int(i2c_address, 16),)
+        self.dry_volts = dry_volts
+        self.wet_volts = wet_volts
+        self.bus_number = bus_number
+
+    def read_volts(self, samples=7):
+        try:
+            from smbus2 import SMBus
+
+            with _i2c_lock, SMBus(self.bus_number) as bus:
+                for address in self.addresses:
+                    try:
+                        return statistics.median(self._sample(bus, address) for _ in range(samples))
+                    except OSError as error:
+                        last = error
+        except ImportError:
+            raise SensorError("smbus2 is not installed")
+        except OSError as error:
+            raise SensorError(f"I2C is not available: {error}")
+        raise SensorError(f"Grove Base Hat not answering: {last}")
+
+    def _sample(self, bus, address):
+        register = self.MILLIVOLTS + self.channel
+        bus.write_byte(address, register)
+        millivolts = bus.read_word_data(address, register)
+        if millivolts > 3600:  # the HAT runs at 3.3 V
+            raise SensorError(f"Grove Base Hat sent an impossible value: {millivolts} mV")
+        time.sleep(0.005)
+        return millivolts / 1000
 
     def read(self):
         return Reading(moisture_from_volts(self.read_volts(), self.dry_volts, self.wet_volts))
@@ -287,8 +330,7 @@ def create_sensor(zone):
         return BroadcastSensor(sensor["address"], HHCC_SERVICE, decode_hhcc_passive)
     if kind == "bthome":
         return BroadcastSensor(sensor["address"], BTHOME_SERVICE, decode_bthome)
-    if kind == "ads1115":
-        return ADS1115Sensor(
-            sensor["channel"], sensor["i2c_address"], sensor["dry_volts"], sensor["wet_volts"]
-        )
+    if kind in ("ads1115", "grove_hat"):
+        wired = ADS1115Sensor if kind == "ads1115" else GroveHatSensor
+        return wired(sensor["channel"], sensor["i2c_address"], sensor["dry_volts"], sensor["wet_volts"])
     return SimulatedSensor(zone["id"])

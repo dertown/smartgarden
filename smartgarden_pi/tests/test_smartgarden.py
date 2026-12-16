@@ -123,6 +123,58 @@ def test_ads1115_registers(monkeypatch):
     assert Bus.written == [(0x48, 1, [0xE3, 0x83])]  # AIN2, 4.096 V, single shot
 
 
+class GroveBus:
+    """Stands in for a Grove Base Hat that answers at one address."""
+
+    address, millivolts, asked = 0x04, 1850, []
+
+    def __init__(self, number): pass
+    def __enter__(self): return self
+    def __exit__(self, *_): pass
+
+    def write_byte(self, address, register):
+        if address != self.address:
+            raise OSError(121, "Remote I/O error")
+        self.asked.append((address, register))
+
+    def read_word_data(self, address, register): return self.millivolts
+
+
+@pytest.fixture
+def grove(monkeypatch):
+    monkeypatch.setattr(GroveBus, "asked", [])
+    monkeypatch.setitem(sys.modules, "smbus2", types.SimpleNamespace(SMBus=GroveBus))
+    return monkeypatch
+
+
+@pytest.mark.parametrize("address", [0x04, 0x08])
+def test_grove_hat_found_at_either_address(grove, address):
+    grove.setattr(GroveBus, "address", address)
+    probe = sensors.GroveHatSensor(4, "auto", 2.5, 1.2)
+    assert probe.read_volts(1) == pytest.approx(1.85)
+    assert probe.read().moisture == 50
+    assert set(GroveBus.asked) == {(address, 0x24)}
+
+
+def test_grove_hat_errors(grove):
+    with pytest.raises(SensorError, match="not answering"):
+        sensors.GroveHatSensor(0, "0x08", 2.5, 1.2).read()
+    grove.setattr(GroveBus, "millivolts", 0xFFFF)
+    with pytest.raises(SensorError, match="impossible"):
+        sensors.GroveHatSensor(0, "auto", 2.5, 1.2).read()
+
+
+def test_grove_hat_calibrates_from_the_web_page(grove, tmp_path):
+    config = Config({"database": str(tmp_path / "g.db"), "zones": [zone(sensor={"type": "grove_hat", "channel": 2})]})
+    client = create_app(Controller(config, Store(config.data["database"]))).test_client()
+    for point, millivolts in (("dry", 2400), ("wet", 1200)):
+        grove.setattr(GroveBus, "millivolts", millivolts)
+        answer = client.post("/api/zones/a/calibrate", json={"point": point}, headers={"X-SmartGarden": "1"})
+        assert answer.status_code == 200
+    grove.setattr(GroveBus, "millivolts", 1500)
+    assert sensors.create_sensor(config.zone("a")).read().moisture == 75
+
+
 # ---- relay
 
 def test_relay_frames():
@@ -278,6 +330,7 @@ def test_hard_limit(rig, monkeypatch):
     {"auto": "yes"}, {"id": "../x"}, {"max_seconds_per_day": 0.5, "pump_seconds": 5},
     {"sensor": {"type": "flowercare", "address": "x"}}, {"pump": {"type": "usb_relay"}},
     {"pump": {"type": "uhubctl", "location": "1; rm", "port": 1}}, {"sensor": {"type": "ads1115", "channel": 4}},
+    {"sensor": {"type": "grove_hat", "channel": 1}}, {"sensor": {"type": "grove_hat", "i2c_address": "0x48"}},
 ])
 def test_config_rejects(bad):
     with pytest.raises(ConfigError):

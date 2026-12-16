@@ -5,7 +5,7 @@ import threading
 
 from flask import Flask, Response, jsonify, render_template, request
 
-from .config import HARD_MAX_PUMP_SECONDS, ZONE_LIMITS, ConfigError
+from .config import HARD_MAX_PUMP_SECONDS, WIRED_SENSOR_TYPES, ZONE_LIMITS, ConfigError
 from .controller import Busy
 from .pumps import PumpError
 from .sensors import SensorError, create_sensor
@@ -108,7 +108,7 @@ def create_app(controller):
     def calibrate(zone_id):
         zone = config.zone(zone_id)
         point = body().get("point")
-        if zone["sensor"]["type"] != "ads1115":
+        if zone["sensor"]["type"] not in WIRED_SENSOR_TYPES:
             raise ValueError("only wired sensors need calibration")
         if point not in ("dry", "wet"):
             raise ValueError("point must be dry or wet")

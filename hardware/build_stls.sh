@@ -8,6 +8,7 @@ build() { "${OPENSCAD:-openscad}" -o "stl/$1.stl" --export-format binstl -D "par
 for pi in pi3 pi4 pi5; do
     build "${pi}_case_base" pi_base "$pi"
     build "${pi}_case_lid" pi_lid "$pi"
+    build "${pi}_case_lid_tall" pi_hat_lid "$pi"
 done
 for box in relay ads; do
     build "${box}_box_base" "${box}_base"

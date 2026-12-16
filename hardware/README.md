@@ -19,11 +19,16 @@ Print a base and a lid for each box you need.
 | Pi 3B+ | `pi3_case_base`, `pi3_case_lid` | 92 x 76 x 34 | Choose the one for **your** Pi. |
 | Pi 4 | `pi4_case_base`, `pi4_case_lid` | 92 x 76 x 34 | The ports are in different places |
 | Pi 5 | `pi5_case_base`, `pi5_case_lid` | 92 x 76 x 34 | |
+| Tall lid for a Grove Base Hat | `pi3_case_lid_tall`, `pi4_case_lid_tall`, `pi5_case_lid_tall` | 92 x 76 x 52 with the base | Print it **instead of** the normal Pi lid |
 | Relay and pump socket | `relay_box_base`, `relay_box_lid` | 76 x 64 x 30 | One per pump (LCUS-1 relay only) |
-| ADS1115 | `ads_box_base`, `ads_box_lid` | 60 x 56 x 31 | Only with wired sensors |
+| ADS1115 | `ads_box_base`, `ads_box_lid` | 60 x 56 x 31 | Only with an ADS1115 |
 
 The Pi cases leave 24 mm above the board, enough for jumper wires on the pins or a low
-cooler. They don't fit a HAT with tall parts, or a Pi Zero.
+cooler. They don't fit a Pi Zero. The tall lid leaves 42 mm, for a Grove Base Hat with its
+cables plugged in. I couldn't find the exact height of the HAT's plugs, so that room is an
+estimate.
+
+![Tall lid as printed, and fitted on the Pi 4 case](preview_tall_lid.png)
 
 ## Print settings
 
@@ -50,7 +55,9 @@ cooler. They don't fit a HAT with tall parts, or a Pi Zero.
 2. Lower the Pi straight down, fix it with the four M2.5 screws, then push the card in
    through the slot.
 3. Lead any sensor wires through the gap at the top of the long wall.
-4. Fit the lid so that its tab closes the space above the power and video ports.
+4. With a Grove Base Hat, press it on now, plug in the probes and lay their cables in the
+   gap. The screws for the tall lid go down the four deep corner holes.
+5. Fit the lid so that its tab closes the space above the power and video ports.
 
 **Relay box.** Have everything unplugged. Wire it as shown in section 3.1 of the
 [guide](../smartgarden_pi/GUIDE.md).
@@ -86,6 +93,7 @@ STL. `build_stls.sh` rebuilds all of them.
 | Lid too tight or too loose | `clearance` (0.25) |
 | Screws too tight or too loose | `m3_pilot`, `m25_pilot` |
 | Relay or adapter doesn't fit | `relay_box_length`, `relay_lane`, `socket_lane` |
+| Cables press on the tall lid | `hat_extra` (18) |
 | ADS1115 doesn't fit | `ads_board` |
 
 Pi port positions come from Raspberry Pi's official drawings for the

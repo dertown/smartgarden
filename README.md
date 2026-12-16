@@ -4,6 +4,7 @@ A Raspberry Pi app that reads soil moisture and waters your plants with USB pump
 You control it from a web page on your phone or computer.
 
 - Reads Bluetooth soil sensors (Xiaomi Flower Care, BTHome) or wired capacitive probes
+- Works with the plug-in Grove Base Hat, so wired probes need no soldering
 - Switches USB water pumps through a USB relay
 - Shows moisture charts, with watering by hand or automatic
 - Limits watering per run and per day, and stops if watering isn't working
@@ -32,8 +33,13 @@ Where the guide says `~/smartgarden_pi`, use `~/smartgarden/smartgarden_pi`.
 
 ## Build and pair the sensors
 
-Pick **one** type for each plant. Bluetooth is easier. Wired probes suit several pots
-close together.
+Pick **one** type for each plant:
+
+| Type | Soldering | Best for |
+|---|---|---|
+| [Bluetooth](#bluetooth-sensor-flower-care-or-similar) | None | A few indoor pots near the Pi |
+| [Wired, with a Grove Base Hat](#wired-sensor-with-a-grove-base-hat-no-soldering) | None | Up to four pots close together |
+| [Wired, with an ADS1115 board](#wired-sensor-capacitive-probe-and-ads1115-board) | Often the board's pins | The cheapest wired parts, or probes you already have |
 
 ### Bluetooth sensor (Flower Care or similar)
 
@@ -76,6 +82,40 @@ time, scan, and write each address on its sensor.
 
 **Not in the list?** Move it closer, try a new battery, and check that the phone app is
 fully closed. If it still doesn't appear, it is probably a model the app can't read.
+
+### Wired sensor with a Grove Base Hat (no soldering)
+
+The Grove Base Hat is a board that presses onto the Pi's pins. Each probe plugs into it
+with a cable. It reads up to four probes.
+
+1. **Seal the probe.** Cover the electronics at its top, and its cut edges, with clear
+   nail varnish. Keep varnish out of the white socket. Let it dry.
+2. **Switch the Pi off and unplug it.** If you use the printed case, fix the Pi in it
+   first. Line the HAT up with all 40 pins so that it covers the Pi, then press it down
+   evenly.
+3. Plug each probe into a socket marked **A0**, **A2**, **A4** or **A6**. The other
+   sockets look the same but can't read a probe.
+4. Switch the Pi on and open the settings:
+
+   ```bash
+   cd ~/smartgarden/smartgarden_pi
+   nano config.json
+   ```
+
+   Use this `sensor` line. `channel` is the number printed at the socket: 0, 2, 4 or 6.
+
+   ```json
+   "sensor": { "type": "grove_hat", "channel": 0 }
+   ```
+
+5. Run `.venv/bin/python -m smartgarden check`. It should show a voltage and say "not
+   calibrated yet".
+6. **Calibrate it**, then push it into the soil, as in steps 7 and 8 of the ADS1115
+   instructions below.
+
+**"Grove Base Hat not answering"?** Switch off and press the HAT down again. Then run
+`i2cdetect -a -y 1`, which should show `04` or `08`. The `-a` matters: without it, `04`
+is never shown.
 
 ### Wired sensor (capacitive probe and ADS1115 board)
 
@@ -162,7 +202,14 @@ Buy one, check that `scan` finds it, then buy the rest. The guide
 [compares more sensors](smartgarden_pi/GUIDE.md#bluetooth-sensors-compared), including
 ones that don't work.
 
-### Wired sensor
+### Wired sensor, no soldering (Grove)
+
+| Part | Where | Before you buy |
+|---|---|---|
+| **Seeed Grove Base Hat for Raspberry Pi** (103030275), one for up to four probes | [RobotShop Canada, about $14](https://ca.robotshop.com/products/grove-base-hat-raspberry-pi) | Not the "Pi Zero" version, and not the GrovePi+, which the app can't read. An [Amazon.ca listing](https://www.amazon.ca/dp/B07KC8Y86C) showed about $96. Seeed doesn't list the Pi 5, but one retailer does |
+| **Grove Capacitive Moisture Sensor** (101020614), one per plant | [RobotShop Canada](https://ca.robotshop.com/products/grove-capacitive-moisture-sensor-corrosion-resistant) or [Mouser.ca](https://www.mouser.ca/ProductDetail/Seeed-Studio/101020614), about $9 | Check that it comes with a Grove cable |
+
+### Wired sensor with an ADS1115
 
 | Part | Amazon.ca | Other Canadian stores |
 |---|---|---|
