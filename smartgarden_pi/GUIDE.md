@@ -37,7 +37,8 @@ need that much.
 ## 2. What to buy
 
 Prices are what search results showed in December 2026. Amazon pages could not be
-opened directly, so check the price and details before you order.
+opened directly, so check the price and details before you order. For links to Canadian
+stores, see the [gear list](../README.md#gear-list-canada).
 
 ### Sensor: about your links
 
@@ -132,7 +133,7 @@ list, the `type` beside it is what to put in `config.json`.
 | | Pump | Flow and lift | Power | Best for |
 |---|---|---|---|---|
 | **Best for most people** | DaToo 5 V USB submersible, about $16 CAD, 1 m tube included ([Amazon.ca](https://www.amazon.ca/dp/B0DL2WQVRK)) [2] | up to 190 L/h, **60 cm lift** | 3 W (0.6 A), USB plug | Medium and large pots, tank on the floor or same shelf |
-| **Best for small pots** | Adafruit 3910 peristaltic, $24.95 USD ([Adafruit](https://www.adafruit.com/product/3910); also listed by [Elmwood Electronics](https://elmwoodelectronics.ca/products/peristaltic-liquid-pump-with-silicone-tubing-5v-to-6v-dc-power) in Canada) [3] | up to 100 mL/min | 5-6 V, 0.5 A, bare wires | Small doses, succulents, tank above the plant |
+| **Best for small pots** | Adafruit 3910 peristaltic, $24.95 USD ([Adafruit](https://www.adafruit.com/product/3910)) [3] | up to 100 mL/min | 5-6 V, 0.5 A, bare wires | Small doses, succulents, tank above the plant |
 | **Cheapest** | Generic 5 V USB submersible, about $5-12 CAD at Walmart.ca or Amazon.ca | varies, often about 150 L/h and 50 cm | about 0.5-1 A | Trying it out; buy a spare |
 
 How to choose:
@@ -264,6 +265,8 @@ nearest the microSD card: pin 1 is the inner one, pin 2 the outer one.
 | Probe GND | Pi pin 9 (GND) |
 | Probe AOUT | ADS1115 A0 (next probes: A1, A2, A3) |
 
+- The Pi has only two 3.3 V pins. With two or more probes, join their VCC wires on a
+  small breadboard and run one wire from there to pin 17.
 - Use **3.3 V, not 5 V**. With 5 V you could damage the ADS1115 and the Pi.
 - Follow the labels on the probe, not the wire colours.
 - Only the part of the probe **below the line** may get wet. Seal the edges and the
